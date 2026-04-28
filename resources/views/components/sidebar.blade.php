@@ -24,10 +24,35 @@
                             class="las la-house-damage"></i><span>Dashboard</span></a>
                 </li>
 
+                <ul id="iq-sidebar-toggle" class="iq-menu">
+                <li class="{{ Route::currentRouteName() == 'vehicles' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('vehicles') }}" class="iq-waves-effect"><i
+                            class="las la-car"></i><span>Veículos</span></a>
+                </li>
 
-                <li class="{{ Route::currentRouteName() == 'category-livewire' ? 'active active-menu' : '' }}">
-                    <a href="{{ route('category-livewire') }}" class="iq-waves-effect"><i
-                            class="las la-house-damage"></i><span>Categoria</span></a>
+                <li class="{{ Route::currentRouteName() == 'drivers-livewire' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('drivers-livewire') }}" class="iq-waves-effect"><i
+                            class="las la-user-tie"></i><span>Condutores</span></a>
+                </li>
+
+                <li class="{{ Route::currentRouteName() == 'expenses-livewire' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('expenses-livewire') }}" class="iq-waves-effect"><i
+                            class="las la-wallet"></i><span>Dispesas</span></a>
+                </li>
+
+                <li class="{{ Route::currentRouteName() == 'allocation-livewire' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('allocation-livewire') }}" class="iq-waves-effect"><i
+                            class="las la-route"></i><span>Rotas</span></a>
+                </li>
+                
+                <li class="{{ Route::currentRouteName() == 'revenues-livewire' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('revenues-livewire') }}" class="iq-waves-effect"><i
+                            class="las la-coins"></i><span>Receitas</span></a>
+                </li>
+
+                <li class="{{ Route::currentRouteName() == 'contract-generator' ? 'active active-menu' : '' }}">
+                    <a href="{{ route('contract-generator') }}" class="iq-waves-effect"><i
+                            class="las la-file-contract"></i><span>Contratos</span></a>
                 </li>
 
                 <li class="{{ in_array(Route::currentRouteName(), ['user-livewire']) ? 'active active-menu' : '' }}">

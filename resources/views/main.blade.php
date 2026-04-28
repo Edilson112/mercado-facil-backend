@@ -25,6 +25,7 @@
     <div id="content-page" class="content-page">
         <div class="container-fluid">
             @yield('content')
+            {{ $slot ?? '' }}
         </div>
     </div>
 </div>

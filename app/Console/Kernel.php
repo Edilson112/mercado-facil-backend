@@ -13,6 +13,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('app:custom-task')->dailyAt('08:00');
+        $schedule->command('app:generate-daily-revenues')->dailyAt('06:00');
 //        $schedule->command('app:custom-task')->everyMinute();
 //        $schedule->command('app:log-task')->everyMinute();
     }

@@ -20,7 +20,7 @@ return new class extends Migration
                 ->onDelete('cascade');
             $table->string('name');
             $table->string('contact', 64)->nullable();
-            $table->string('type');
+            $table->string('type')->default('admin'); // 'admin por padrão'
             $table->string('email')->unique();
             $table->string('username')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
