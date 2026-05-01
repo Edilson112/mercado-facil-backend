@@ -1,39 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
-|
-*/
-
-use App\Livewire\UserLivewire;
-use App\Livewire\ProfileLivewire;
-use App\Livewire\VehicleLivewire;
-use App\Livewire\RevenuesLivewire;
 use App\Livewire\DashboardPrimaryLivewire;
-use App\Livewire\Allocation;
-use App\Livewire\Drivers;
-use App\Livewire\ExpensesLivewire;
-use App\Http\Controllers\InvoicePdf;
-use App\Livewire\ContractGenerator;
+use App\Livewire\VendorManagementLivewire; // Nova: Para gerir vendedores
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\VendorController;
+use App\Http\Controllers\AccountController;
+use App\Livewire\UserLivewire;
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/', DashboardPrimaryLivewire::class)->name('dashboard');
     Route::get('/dashboard', DashboardPrimaryLivewire::class)->name('dashboard');
 
-    Route::get('/utilizadores', UserLivewire::class)->name('user-livewire');
+    // Gestão de Vendedores (Interface Livewire para RN01 e RN03)
+    Route::get('/vendedores', VendorManagementLivewire::class)->name('vendors.index');
+
+    // Endpoints de Processamento (Podem ser POST via AJAX ou Form)
+    Route::post('/process-payment', [PaymentController::class, 'store'])->name('process-payment');
+    Route::post('/reconcile-payment', [PaymentController::class, 'reconcile'])->name('reconcile-payment');
     
+    // Consulta de Saldo
+    Route::get('/accounts/{vendor_id}/balance', [AccountController::class, 'showBalance'])->name('account.balance');
+
     Route::get('/logout', [UserLivewire::class, 'logout'])->name('logout');
 });
-
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
-
-require __DIR__ . '/auth.php';
