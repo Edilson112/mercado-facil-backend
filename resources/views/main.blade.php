@@ -2,7 +2,8 @@
 <html x-data="data()" lang="en">
 <head>
     <x-head></x-head>
-    @livewireStyles
+   @livewireStyles
+@livewireScripts
 
     <style>
         .wrapper {
@@ -100,11 +101,14 @@
         }, 1000);
     })
 </script>
+
+{{-- CORRIGIDO: Livewire 3 usa addEventListener ao invés de Livewire.on --}}
 <script>
-    Livewire.on('reloadComponent', () => {
+    window.addEventListener('reloadComponent', () => {
         window.location.reload();
     });
 </script>
+
 <script>
     $(document).ready(function() {
         $('.js-example-basic-multiple').select2();
@@ -117,6 +121,7 @@
 
 @include('flatpickr::components.script')
 @stack('scripts')
+   @livewireStyles
 @livewireScripts
 </body>
 </html>

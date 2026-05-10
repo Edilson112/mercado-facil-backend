@@ -2,23 +2,45 @@
 
 namespace App\Models;
 
-use App\Models\Traits\Tenantable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\HasMany; // Importante para o lado "Um"
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vendor extends Model
 {
-    use SoftDeletes, Tenantable;
+    use SoftDeletes;
 
+    protected $table = 'vendors';
+    
     protected $guarded = ['id'];
 
+    protected $fillable = [
+        'tenant_id',
+        'nui',
+        'full_name',
+        'tax_id',
+        'phone_number',
+        'preferred_channel'
+    ];
+
     /**
-     * Um Vendedor tem MUITAS Transações.
-     * Este é o lado "1" do diagrama que olha para o "*".
+     * Relacionamento: Um vendedor tem uma conta
      */
-    public function transactions(): HasMany
+
+    // app/Models/Vendor.php
+public function account()
+{
+    return $this->hasOne(Account::class);
+}
+
+
+
+    /**
+     * Relacionamento: Um vendedor tem muitas transações
+     */
+    public function transactions()
     {
-        return $this->hasMany(Transaction::class);
+        return $this->hasMany(Transaction::class, 'vendor_id');
     }
 }

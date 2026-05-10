@@ -2,17 +2,29 @@
 
 namespace App\Models;
 
-use App\Models\Traits\Tenantable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Account extends Model
 {
-    use SoftDeletes, Tenantable;
+    use SoftDeletes;
+
+    protected $table = 'accounts';
+    
     protected $guarded = ['id'];
 
-    public function transactions()
+    protected $fillable = [
+        'vendor_id',
+        'tenant_id',
+        'balance'
+    ];
+
+    /**
+     * Relacionamento: Uma conta pertence a um vendedor
+     */
+    public function vendor()
     {
-        return $this->hasMany(Transaction::class);
+        return $this->belongsTo(Vendor::class, 'vendor_id');
     }
 }

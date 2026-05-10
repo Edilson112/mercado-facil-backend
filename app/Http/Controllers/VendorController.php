@@ -33,4 +33,19 @@ class VendorController extends Controller
             return response()->json(['message' => 'Vendedor e Conta criados com sucesso!', 'data' => $vendor], 201);
         });
     }
+
+    public function search(Request $request)
+{
+    $vendor = Vendor::where('nui', $request->nui)
+        ->orWhere('phone_number', $request->telefone)
+        ->orWhere('full_name', 'like', "%{$request->nome}%")
+        ->with('account')
+        ->first();
+
+    if (!$vendor) {
+        return response()->json(['message' => 'Vendedor não encontrado'], 404);
+    }
+
+    return response()->json($vendor);
+}
 }
