@@ -3,31 +3,51 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\Vendor;
-use App\Http\Controllers\PaymentController; // ADD THIS
+use App\Http\Controllers\PaymentController; 
 use App\Models\Transaction;
-    use App\Models\Account;
+use App\Models\Account;
+use App\Models\User;
+use App\Http\Controllers\DashboardController; 
+use App\Http\Controllers\SmsController; 
+use App\Http\Controllers\UssdController; 
 
-// ========== ROTAS DE PAGAMENTO ==========
+// ========== ROTAS PÚBLICAS ==========
 
-    // Estatísticas do quiosque
+// Rota de teste
+Route::get('/test', function () {
+    return response()->json(['message' => 'API funcionando!']);
+});
 
-Route::get('/transactions/list', function () {
-    $transactions = Transaction::with('vendor')->latest()->get();
-    return response()->json($transactions);
-}); // sem middleware
+// Login
+Route::post('/login', function (Request $request) {
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
+    
+    // Buscar usuário no banco
+    $user = User::where('email', $request->email)->first();
+    
+    if (!$user || !\Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
+        return response()->json(['message' => 'Credenciais inválidas'], 401);
+    }
+    
+    $token = $user->createToken('auth-token')->plainTextToken;
+    
+    return response()->json([
+        'token' => $token,
+        'user' => $user
+    ]);
+});
 
+// ========== ROTAS DE VENDEDORES ==========
 
-Route::post('/payments/cash', [PaymentController::class, 'cashPayment']);
-
-Route::post('/ussd/callback', [App\Http\Controllers\UssdController::class, 'callback']);
-
-
-
-
-Route::post('/sms/callback', [App\Http\Controllers\SmsController::class, 'callback']);
-
-// Rota de pagamento em dinheiro
-Route::post('/payments/cash', [App\Http\Controllers\PaymentController::class, 'cashPayment']);
+Route::get('/vendors', function () {
+    $vendors = Vendor::with('account')->get();
+    return response()->json([
+        'data' => $vendors
+    ]);
+});
 
 // Buscar vendedor por NUI
 Route::get('/vendors/nui/{nui}', function ($nui) {
@@ -65,32 +85,15 @@ Route::get('/vendors/search', function (Request $request) {
     return response()->json($vendor);
 });
 
-// Rota de teste
-Route::get('/test', function () {
-    return response()->json(['message' => 'API funcionando!']);
+// ========== ROTAS DE TRANSAÇÕES ==========
+
+Route::get('/transactions/list', function () {
+    $transactions = Transaction::with('vendor')->latest()->get();
+    return response()->json($transactions);
 });
 
-// Login
-Route::post('/login', function (Request $request) {
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
-    
-    return response()->json([
-        'token' => 'test-token-' . uniqid(),
-        'user' => [
-            'id' => 1,
-            'name' => 'Usuário Teste',
-            'email' => $request->email,
-            'type' => 'admin'
-        ]
-    ]);
-});
-
+// Estatísticas do quiosque
 Route::get('/kiosk/stats', function () {
-    
-    
     $todayCount = Transaction::whereDate('created_at', today())->count();
     $totalAmount = Transaction::sum('amount');
     $todayAmount = Transaction::whereDate('created_at', today())->sum('amount');
@@ -104,23 +107,101 @@ Route::get('/kiosk/stats', function () {
     ]);
 });
 
-// Rotas protegidas
+// ========== ROTAS DE PAGAMENTO ==========
+
+Route::post('/payments/cash', [PaymentController::class, 'cashPayment']);
+
+// ========== ROTAS USSD e SMS ==========
+
+Route::post('/ussd/callback', [UssdController::class, 'callback']);
+Route::post('/sms/callback', [SmsController::class, 'callback']);
+
+// ========== ROTAS DE UTILIZADORES ==========
+
+// Listar utilizadores
+Route::get('/users', function () {
+    $users = User::all();
+    return response()->json([
+        'data' => $users
+    ]);
+});
+
+// Criar utilizador
+Route::post('/users', function (Request $request) {
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users',
+        'password' => 'required|min:6',
+        'type' => 'required|in:admin,agent'
+    ]);
+    
+    $user = User::create([
+        'name' => $request->name,
+        'email' => $request->email,
+        'username' => $request->username,
+        'contact' => $request->contact,
+        'type' => $request->type,
+        'password' => bcrypt($request->password),
+        'tenant_id' => 1
+    ]);
+    
+    return response()->json($user, 201);
+});
+
+// Atualizar utilizador
+Route::put('/users/{id}', function (Request $request, $id) {
+    $user = User::findOrFail($id);
+    
+    $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|unique:users,email,' . $id,
+        'type' => 'required|in:admin,agent'
+    ]);
+    
+    $user->update([
+        'name' => $request->name,
+        'email' => $request->email,
+        'username' => $request->username,
+        'contact' => $request->contact,
+        'type' => $request->type
+    ]);
+    
+    if ($request->password) {
+        $user->password = bcrypt($request->password);
+        $user->save();
+    }
+    
+    return response()->json($user);
+});
+
+// Desativar utilizador (soft delete)
+Route::delete('/users/{id}', function ($id) {
+    $user = User::findOrFail($id);
+    $user->delete();
+    return response()->json(['message' => 'Utilizador desativado com sucesso']);
+});
+
+// ========== ROTAS DO DASHBOARD ==========
+
+Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
+Route::get('/vendors/overdue', [DashboardController::class, 'overdueVendors']);
+Route::get('/reports/history', [DashboardController::class, 'reportHistory']);
+Route::post('/reports/config', [DashboardController::class, 'saveReportConfig']);
+Route::get('/reports/download/{id}', [DashboardController::class, 'downloadReport']);
+
+// ========== ROTAS PROTEGIDAS (COM SANCTUM) ==========
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
     
-    Route::get('/dashboard/stats', function () {
+    // Dashboard stats com auth
+    Route::get('/dashboard/stats-auth', function () {
         return response()->json([
-            'totalVendors' => 0,
-            'totalBalance' => 0,
-            'todayTransactions' => 0
+            'totalVendors' => Vendor::count(),
+            'totalBalance' => Account::sum('balance'),
+            'todayTransactions' => Transaction::whereDate('created_at', today())->count()
         ]);
     });
-
-
-
-
-
-    
 });
